@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildSearchIndexes,
+  nameMatchRank,
+  orderNameMatches,
   searchNamesAndTags,
   searchWorkExamples,
   splitHighlight,
@@ -142,5 +144,28 @@ describe('splitHighlight', () => {
 
   it('ignores single-character ranges', () => {
     expect(splitHighlight('abc', [[1, 1]])).toEqual([{ text: 'abc', highlighted: false }]);
+  });
+});
+
+describe('orderNameMatches', () => {
+  const reverse = items => [...items].reverse();
+  const asMatch = org => ({ practitioner: { org } });
+  const loose = ['Ecology Partners', 'Adapt Works Inc', 'EcoAdapt', 'EcoAdapt Northwest', 'The Eco-Adapt Lab'].map(asMatch);
+
+  it('puts the exact name first, then names starting with it, then names containing it', () => {
+    const ordered = orderNameMatches(loose, 'ecoadapt', reverse).map(match => match.practitioner.org);
+    expect(ordered.slice(0, 3)).toEqual(['EcoAdapt', 'EcoAdapt Northwest', 'The Eco-Adapt Lab']);
+  });
+
+  it('ignores case, spaces and punctuation', () => {
+    expect(nameMatchRank('EcoAdapt', 'eco adapt')).toBe(0);
+    expect(nameMatchRank('Eco-Adapt', 'ECOADAPT')).toBe(0);
+    expect(nameMatchRank('Coastal Resilience Group', 'coastal')).toBe(1);
+    expect(nameMatchRank('Coastal Resilience Group', 'resilience')).toBe(2);
+    expect(nameMatchRank('Coastal Resilience Group', 'costal')).toBe(3);
+  });
+
+  it('keeps every match', () => {
+    expect(orderNameMatches(loose, 'eco', reverse)).toHaveLength(loose.length);
   });
 });

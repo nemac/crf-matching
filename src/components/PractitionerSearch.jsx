@@ -5,6 +5,7 @@ import {
   MIN_EXAMPLE_SEARCH_LENGTH,
   MIN_SEARCH_LENGTH,
   buildSearchIndexes,
+  orderNameMatches,
   searchNamesAndTags,
   searchWorkExamples,
   splitHighlight,
@@ -117,7 +118,7 @@ export default function PractitionerSearch(props) {
     }
 
     const found = searchNamesAndTags(indexes, trimmedTerm);
-    const byName = shuffle(found.byName);
+    const byName = orderNameMatches(found.byName, trimmedTerm, shuffle);
     const byTag = shuffle(found.byTag);
     const { didYouMean } = found;
     setResults({ byName, byTag, byExample: [], didYouMean });
