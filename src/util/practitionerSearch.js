@@ -219,7 +219,25 @@ export const searchWorkExamples = (indexes, term, excludedIds = new Set()) => {
     .filter(Boolean);
 };
 
-export const splitHighlight = (text, indices) => {
+const squash = text => (text ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+export const nameMatchRank = (name, term) => {
+  const squashedName = squash(name);
+  const squashedTerm = squash(term);
+  if (!squashedTerm) return 3;
+  if (squashedName === squashedTerm) return 0;
+  if (squashedName.startsWith(squashedTerm)) return 1;
+  if (squashedName.includes(squashedTerm)) return 2;
+  return 3;
+};
+
+export const orderNameMatches = (matches, term, shuffle) => {
+  const groups = [[], [], [], []];
+  matches.forEach(match => groups[nameMatchRank(match.practitioner[NAME_KEY], term)].push(match));
+  return groups.flatMap(shuffle);
+};
+
+export const splitHighlight =(text, indices) => {
   const parts = [];
   let cursor = 0;
   [...(indices ?? [])]
