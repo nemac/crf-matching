@@ -9,7 +9,7 @@ import CompareBar from '../components/CompareBar.jsx';
 import FullPageSpinner from '../components/FullPageSpinner';
 import NavBar from '../components/NavBar.jsx';
 import Footer from '../components/Footer.jsx';
-import SearchBar from '../components/baseComponents/SearchBar.jsx';
+import PractitionerSearch from '../components/PractitionerSearch.jsx';
 import PageHeader from '../components/baseComponents/PageHeader.jsx';
 
 export default function AllPractitioners() {
@@ -17,15 +17,12 @@ export default function AllPractitioners() {
   const [totalPractitioners, setTotalPractitioners] = useState(0);
   const [loading, setLoading] = useState(true);
   const [selectedForComparison, setSelectedForComparison] = useState(new Map());
-  const [nameFilter, setNameFilter] = useState('');
+  const [searchMatches, setSearchMatches] = useState(null);
 
-  const filteredPractitioners = useMemo(() => {
-    if (!nameFilter.trim()) return practitioners;
-    const search = nameFilter.trim().toLowerCase();
-    return practitioners.filter(
-      p => p.org && p.org.toLowerCase().includes(search)
-    );
-  }, [practitioners, nameFilter]);
+  const filteredPractitioners = useMemo(
+    () => (searchMatches ? searchMatches.map(match => match.practitioner) : practitioners),
+    [practitioners, searchMatches]
+  );
 
   const filters = {
     activities: [],
@@ -92,47 +89,34 @@ export default function AllPractitioners() {
       <Box
         sx={{
           display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'flex-start',
-          px: { xs: 4, sm: 6, md: 12 },
+          flexDirection: 'column',
+          alignItems: 'center',
+          px: { xs: 2, sm: 6, md: 12 },
           py: 4,
-          gap: 1.5,
+          gap: 1,
         }}
       >
-        <Box
+        <Typography
+          component="label"
           sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'flex-start',
-            py: 0.5,
-            gap: 0.5,
-            flexGrow: 1,
+            fontWeight: 400,
+            fontSize: '16px',
+            color: 'primary.main',
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', p: 0.5 }}>
-            <Typography
-              sx={{
-                fontWeight: 400,
-                fontSize: '16px',
-                color: 'primary.main',
-              }}
-            >
-              Search for an Adaptation Practitioner
-            </Typography>
-          </Box>
-          <SearchBar
-            text="Search by Adaptation Practitioner Name"
-            onChange={e => setNameFilter(e.target.value)}
-            textSx={{
-              width: '100%',
-              minWidth: '285px',
-              height: '36px',
-              backgroundColor: 'primary.inputBg',
-              borderRadius: '8px',
-            }}
-          />
-        </Box>
+          Search for an Adaptation Practitioner
+        </Typography>
+        <PractitionerSearch
+          practitioners={practitioners}
+          onResultsChange={setSearchMatches}
+        />
+        {searchMatches && (
+          <Typography sx={{ fontSize: 14, color: 'primary.secondary' }}>
+            {searchMatches.length === 0
+              ? 'No practitioners found. Try fewer words or check the spelling.'
+              : `${searchMatches.length} ${searchMatches.length === 1 ? 'practitioner' : 'practitioners'} found`}
+          </Typography>
+        )}
       </Box>
       <SearchRegistryComponent
         practitioners={filteredPractitioners}

@@ -45,7 +45,35 @@ const communityFieldMap = {
   hazards: 'Hazards',
 };
 
-const practFetchFields = Object.values(practitionerFieldMap);
+const practFetchFields = [...new Set(Object.values(practitionerFieldMap))];
+
+const caseInsensitiveExactMatchKeys = ['location'];
+
+const unansweredLocations = ['not answered'];
+
+export const buildLocationOptions = rawLocations => {
+  const spellingCountsByLocation = new Map();
+
+  rawLocations.forEach(rawLocation => {
+    const spelling = typeof rawLocation === 'string' ? rawLocation.trim() : '';
+    const locationKey = spelling.toLowerCase();
+    if (!locationKey || unansweredLocations.includes(locationKey)) return;
+
+    const spellingCounts = spellingCountsByLocation.get(locationKey) ?? new Map();
+    spellingCounts.set(spelling, (spellingCounts.get(spelling) ?? 0) + 1);
+    spellingCountsByLocation.set(locationKey, spellingCounts);
+  });
+
+  const mostCommonSpelling = spellingCounts =>
+    [...spellingCounts.entries()].sort(
+      ([spellingA, countA], [spellingB, countB]) =>
+        countB - countA || spellingA.localeCompare(spellingB, 'en', { caseFirst: 'upper' })
+    )[0][0];
+
+  return [...spellingCountsByLocation.values()]
+    .map(mostCommonSpelling)
+    .sort((a, b) => a.localeCompare(b));
+};
 
 export function buildAirtableFilterFormula(
   criteriaObject,
@@ -72,6 +100,10 @@ export function buildAirtableFilterFormula(
     const conditions = valuesArray.map(value => {
       const quotedValue = `"${value}"`;
 
+      if (caseInsensitiveExactMatchKeys.includes(criteriaKey)) {
+        return `LOWER(TRIM({${airtableFieldId}} & "")) = LOWER(${quotedValue})`;
+      }
+
       // Generate the FIND condition using the actual airtableFieldId
       // The padding with commas ("," & {Field} & ",") is crucial for look-up/multiple-select fields
       return `FIND(${quotedValue}, "," & {${airtableFieldId}} & ",")`;
@@ -91,6 +123,12 @@ export function buildAirtableFilterFormula(
   // Combine all field conditions using AND()
   return `${operator}(${mainConditions.join(', ')})`;
 }
+
+export const combineFormulasWithAnd = (...formulas) => {
+  const nonEmptyFormulas = formulas.filter(Boolean);
+  if (nonEmptyFormulas.length <= 1) return nonEmptyFormulas[0] ?? '';
+  return `AND(${nonEmptyFormulas.join(', ')})`;
+};
 
 /// api ///
 export const fetchPractitioner = (practitionerId, setPractitioner) => {
@@ -268,18 +306,22 @@ export const fetchFilteredPractitioners = (filters, setPractitioners) => {
       .map(item => item.practitioner);
   };
 
-  // Fetch specialists with OR operator
-  const specialistsFilterFormula = buildAirtableFilterFormula(
-    filters,
+  const { location = [], ...matchFilters } = filters;
+
+  const locationFormula = buildAirtableFilterFormula(
+    { location },
     practitionerFieldMap,
     'OR'
   );
 
-  // Fetch broad service providers with AND operator
-  const broadFilterFormula = buildAirtableFilterFormula(
-    filters,
-    practitionerFieldMap,
-    'AND'
+  const specialistsFilterFormula = combineFormulasWithAnd(
+    buildAirtableFilterFormula(matchFilters, practitionerFieldMap, 'OR'),
+    locationFormula
+  );
+
+  const broadFilterFormula = combineFormulasWithAnd(
+    buildAirtableFilterFormula(matchFilters, practitionerFieldMap, 'AND'),
+    locationFormula
   );
 
   let specialistsData = [];
@@ -410,7 +452,26 @@ export const fetchPractitionersByName = (searchTerm, callback) => {
     });
 };
 
+const fetchLocationOptions = () =>
+  base('Organization')
+    .select({
+      view: practitionerViewName,
+      fields: [practitionerFieldMap.location],
+    })
+    .all()
+    .then(records =>
+      buildLocationOptions(
+        records.map(record => record.fields[practitionerFieldMap.location])
+      )
+    )
+    .catch(err => {
+      console.error('An error occurred while fetching practitioner locations:', err);
+      return [];
+    });
+
 export const fetchOptionsFromAirtable = setOptions => {
+  const locationOptionsRequest = fetchLocationOptions();
+
   base('Options')
     .select({
       view: 'Grid view',
@@ -483,6 +544,8 @@ export const fetchOptionsFromAirtable = setOptions => {
         sectors: [...availableOptions.sectors].sort(),
       };
 
-      setOptions(options);
+      locationOptionsRequest.then(location =>
+        setOptions({ ...options, location })
+      );
     });
 };
