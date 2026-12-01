@@ -38,6 +38,7 @@ export default function SearchRegistry() {
   const hazards = searchParams.get('hazards')?.split(',').filter(Boolean) ?? [];
   const sectors = searchParams.get('sectors')?.split(',').filter(Boolean) ?? [];
   const size = searchParams.get('size')?.split(',').filter(Boolean) ?? [];
+  const location = searchParams.get('location')?.split(',').filter(Boolean) ?? [];
 
   const [filterSelections, setFilterSelections] = useState({
     state: stateParam,
@@ -45,6 +46,7 @@ export default function SearchRegistry() {
     hazards,
     sectors,
     size,
+    location,
   });
   const [availableOptions, setAvailableOptions] = useState({
     state: [],
@@ -52,6 +54,7 @@ export default function SearchRegistry() {
     hazards: [],
     sectors: [],
     size: [],
+    location: [],
   });
 
   const filters = {
@@ -60,6 +63,7 @@ export default function SearchRegistry() {
     hazards,
     sectors,
     size,
+    location,
   };
 
   const searchKey = searchParams.toString();
@@ -80,7 +84,7 @@ export default function SearchRegistry() {
 
   const updateUrlFromFilters = (newSelections) => {
     const newParams = new URLSearchParams(searchParams);
-    ['state', 'activities', 'hazards', 'sectors', 'size'].forEach(key => {
+    ['state', 'activities', 'hazards', 'sectors', 'size', 'location'].forEach(key => {
       if (newSelections[key]?.length > 0) {
         newParams.set(key, newSelections[key].join(','));
       } else {
@@ -196,7 +200,7 @@ export default function SearchRegistry() {
                   p: '4px',
                 }}
               >
-                State or Territory
+                Community State or Territory
               </Typography>
               <PullDownFilter
                 filterName="state-filter"
@@ -260,7 +264,7 @@ export default function SearchRegistry() {
                     p: '4px',
                   }}
                 >
-                  Services Provided
+                  Services Needed
                 </Typography>
             <PullDownFilter
               filterName="services-filter"
@@ -317,7 +321,7 @@ export default function SearchRegistry() {
                 p: '4px',
               }}
             >
-              Climate Hazards
+              Climate Hazards of Concern
             </Typography>
             <PullDownFilter
               filterName="hazards-filter"
@@ -361,6 +365,63 @@ export default function SearchRegistry() {
               alignItems: 'flex-start',
               padding: '4px',
               gap: 0.5,
+              flex:  { xs: '1 1 100%', md: '1 1 180px'},
+              border: '1px solid #E5E7EB',
+              borderRadius: '8px',
+            }}
+          >
+            <Typography
+              sx={{
+                fontWeight: 700,
+                fontSize: 16,
+                color: 'primary.main',
+                p: '4px',
+              }}
+            >
+              Practitioner Location
+            </Typography>
+            <PullDownFilter
+              filterName="location-filter"
+              filterText={getFilterText('location', 'Locations')}
+              availableOptions={availableOptions.location}
+              selectedValues={filterSelections.location}
+              onChange={e => handleFilterChange('location', e.target.value)}
+              boxSx={{ width: '100%', minWidth: 'unset', maxWidth: 'unset' }}
+              selectSx={registrySelectSx}
+            />
+            {filterSelections.location.length > 0 && (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, px: '4px', width: '100%' }}>
+                <Typography
+                  onClick={() => handleClearFilter('location')}
+                  sx={{
+                    fontSize: 12,
+                    color: 'primary.linkBlue',
+                    cursor: 'pointer',
+                    px: '10px',
+                  }}
+                >
+                  Clear All
+                </Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, px: '2px' }}>
+                  {filterSelections.location.map(value => (
+                    <FilterRemoveTwo
+                      key={value}
+                      text={value}
+                      onDelete={() => handleRemoveFilterValue('location', value)}
+                    />
+                  ))}
+                </Box>
+              </Box>
+            )}
+          </Box>
+
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              padding: '4px',
+              gap: 0.5,
               flex:  { xs: '1 1 100%', md: '1 1 100px'},
               border: '1px solid #E5E7EB',
               borderRadius: '8px',
@@ -374,7 +435,7 @@ export default function SearchRegistry() {
                 p: '4px',
               }}
             >
-              Sectors
+              Focal Sectors
             </Typography>
             <PullDownFilter
               filterName="sectors-filter"
@@ -431,7 +492,7 @@ export default function SearchRegistry() {
                 p: '4px',
               }}
             >
-              Population Size
+              Community Population Size
             </Typography>
             <PullDownFilter
               filterName="size-filter"

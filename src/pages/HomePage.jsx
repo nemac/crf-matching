@@ -6,6 +6,7 @@ import {
   Typography,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 // import {
 //   Autocomplete,
 //   CircularProgress,
@@ -39,14 +40,14 @@ export default function HomePage() {
   const [filters, setFilters] = useState({
     state: [],
     activities: [],
-    sectors: [],
     hazards: [],
+    location: [],
   });
   const [availableOptions, setAvailableOptions] = useState({
     state: [],
     activities: [],
-    sectors: [],
     hazards: [],
+    location: [],
   });
 
   // const handleLocationInputChange = async (event, newInputValue, reason) => {
@@ -115,9 +116,24 @@ export default function HomePage() {
 
   const getFilterText = (filterKey, label) => {
     const count = filters[filterKey].length;
-    if (count === 0) return label;
+    if (count === 0) return 'Select';
     if (filterKey === 'state' && allStatesSelected) return 'All States and Territories';
     return `${count} ${label} Selected`;
+  };
+
+  const homeFilters = [
+    { key: 'state', filterName: 'state-filter', label: 'Community State or Territory', selectedLabel: 'State or Territory' },
+    { key: 'activities', filterName: 'services filter', label: 'Services Needed', selectedLabel: 'Services' },
+    { key: 'hazards', filterName: 'Hazards filter', label: 'Climate Hazards of Concern', selectedLabel: 'Hazards' },
+    { key: 'location', filterName: 'location-filter', label: 'Practitioner Location', selectedLabel: 'Location' },
+  ];
+
+  const homeFilterLabelSx = {
+    fontSize: 14,
+    fontWeight: 500,
+    color: 'primary.main',
+    textAlign: 'left',
+    mb: 0.5,
   };
 
   const navigate = useNavigate();
@@ -167,7 +183,10 @@ export default function HomePage() {
                 <Box
                   sx={{
                     backgroundColor: '#FFFFFFBF',
-                    width: '100%',
+                    width: { xs: '100%', sm: 'fit-content' },
+                    maxWidth: '100%',
+                    mx: 'auto',
+                    boxSizing: 'border-box',
                     minHeight: 84,
                     borderRadius: 3,
                     px: 2,
@@ -183,52 +202,20 @@ export default function HomePage() {
                   <Box
                     sx={{
                       width: '100%',
+                      maxWidth: { sm: 416, lg: 'none' },
                       display: 'flex',
                       alignItems: 'flex-start',
+                      justifyContent: 'center',
                       gap: 2,
                       flexWrap: 'wrap',
                     }}
                   >
-                    <Box sx={{ flex: '1 1 226px'  }}>
-                      <PullDownFilter
-                        filterName="state-filter"
-                        filterText={getFilterText('state', 'State or Territory')}
-                        availableOptions={availableOptions.state}
-                        selectedValues={filters.state}
-                        onChange={e => handleFilterChange('state', e.target.value)}
-                        boxSx={{ width: '100%', minWidth: 'unset', maxWidth: 'unset' }}
-                      />
-                      {filters.state.length > 0 && (
-                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 0.5, mt: '4px' }}>
-                          <Typography
-                            onClick={() => handleClearFilter('state')}
-                            sx={{
-                              fontSize: 12,
-                              color: 'primary.linkBlue',
-                              cursor: 'pointer',
-                            }}
-                          >
-                            Clear All
-                          </Typography>
-                          {filters.state.map(value => (
-                              <FilterRemoveTwo
-                                key={value}
-                                text={value}
-                                onDelete={() => handleRemoveFilterValue('state', value)}
-                              />
-                            ))}
-                        </Box>
-                      )}
-                    </Box>
-                    {[
-                      { key: 'activities', filterName: 'services filter', label: 'Services' },
-                      { key: 'hazards', filterName: 'Hazards filter', label: 'Hazards' },
-                      { key: 'sectors', filterName: 'Sectors filter', label: 'Sectors' },
-                    ].map(({ key, filterName, label }) => (
-                      <Box key={key} sx={{ flex: '1 1 100px' }}>
+                    {homeFilters.map(({ key, filterName, label, selectedLabel }) => (
+                      <Box key={key} sx={{ flex: { xs: '1 1 100%', sm: '0 0 200px' }, minWidth: 0 }}>
+                        <Typography sx={homeFilterLabelSx}>{label}</Typography>
                         <PullDownFilter
                           filterName={filterName}
-                          filterText={getFilterText(key, label)}
+                          filterText={getFilterText(key, selectedLabel)}
                           availableOptions={availableOptions[key]}
                           selectedValues={filters[key]}
                           onChange={e => handleFilterChange(key, e.target.value)}
@@ -257,26 +244,31 @@ export default function HomePage() {
                         )}
                       </Box>
                     ))}
-                    <CallToActionButton
-                      buttonSx={{
-                        borderRadius: 12,
-                      }}
-                      onClick={() => {
-                        const params = new URLSearchParams();
-                        ['state', 'activities', 'hazards', 'sectors'].forEach(key => {
-                          if (filters[key].length > 0) {
-                            params.set(key, filters[key].join(','));
-                          }
-                        });
-                        navigate(`/Registry?${params.toString()}`);
-                      }}
-                      iconStart={<SearchIcon />}
-                      textSx={{
-                        fontSize: 16,
-                        fontWeight: 'normal',
-                      }}
-                      text="Find Practitioners"
-                    />
+                    <Box sx={{ flex: { xs: '1 1 100%', lg: '0 0 auto' } }}>
+                      <Typography aria-hidden sx={{ ...homeFilterLabelSx, visibility: 'hidden', display: { xs: 'none', lg: 'block' } }}>
+                        &nbsp;
+                      </Typography>
+                      <CallToActionButton
+                        buttonSx={{
+                          borderRadius: 12,
+                        }}
+                        onClick={() => {
+                          const params = new URLSearchParams();
+                          homeFilters.forEach(({ key }) => {
+                            if (filters[key].length > 0) {
+                              params.set(key, filters[key].join(','));
+                            }
+                          });
+                          navigate(`/Registry?${params.toString()}`);
+                        }}
+                        iconStart={<SearchIcon />}
+                        textSx={{
+                          fontSize: 16,
+                          fontWeight: 'normal',
+                        }}
+                        text="Find Practitioners"
+                      />
+                    </Box>
                   </Box>
                 </Box>
               </Box>
@@ -290,7 +282,6 @@ export default function HomePage() {
                 component="span"
                 sx={{
                   fontWeight: 700,
-                  fontSize: '24px',
                   color: 'primary.ctaDarkBlue',
                 }}
               >
@@ -306,7 +297,9 @@ export default function HomePage() {
             {/* Button below should be changed once the main practitioners page is done */}
             <AltActionButton
               to="/AllPractitioners"
-              text="Browse All Practitioners"
+              text="See all practitioners"
+              iconEnd={<ArrowForwardIcon />}
+              buttonSx={{ width: { xs: 'calc(100% - 32px)', sm: 'auto' } }}
             />
           </Box>
           <Box

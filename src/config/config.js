@@ -5,6 +5,7 @@ export const practitionerFieldMap = {
   activities: 'org_services_provided_other',
   sectors: 'org_sectors',
   hazards: 'org_climate_hazards',
+  location: 'org_state',
   name: 'org_name',
   org: 'org_name',
   firstName: 'org_contact_first_name',

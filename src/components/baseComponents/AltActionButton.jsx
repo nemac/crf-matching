@@ -2,7 +2,7 @@ import { Button, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 
 const AltActionButton = props => {
-  const { text, textSx, to, onClick, disabled } = props;
+  const { text, textSx, buttonSx, iconEnd, to, onClick, disabled } = props;
   return (
     <>
       <Button
@@ -10,27 +10,34 @@ const AltActionButton = props => {
         to={to}
         onClick={onClick}
         disabled={disabled}
+        endIcon={iconEnd}
+        disableElevation
         sx={{
-          px: 4,
-          py: 1,
-          backgroundColor: '#66CCFF',
-          boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.25)',
-          borderRadius: '4px',
+          px: 3,
+          py: 1.25,
+          bgcolor: 'primary.linkBlue',
+          color: 'primary.white',
+          boxShadow: 'none',
+          borderRadius: 12,
           textTransform: 'none',
           '&:hover': {
-            bgcolor: '#99DDFF',
+            bgcolor: '#0052A3',
+            boxShadow: 'none',
           },
           '&.Mui-disabled': {
             bgcolor: '#E5E7EB',
             color: '#9CA3AF',
           },
+          ...buttonSx,
         }}
       >
         <Typography
           sx={{
-            fontWeight: 400,
-            fontSize: '18px',
-            color: 'primary.main',
+            fontWeight: 500,
+            fontSize: '16px',
+            lineHeight: 1.5,
+            mb: 0,
+            color: 'inherit',
             ...textSx,
           }}
         >
