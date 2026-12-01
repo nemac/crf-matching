@@ -122,9 +122,9 @@ export default function HomePage() {
   };
 
   const homeFilters = [
-    { key: 'state', filterName: 'state-filter', label: 'State or Territory', selectedLabel: 'State or Territory' },
-    { key: 'activities', filterName: 'services filter', label: 'Services', selectedLabel: 'Services' },
-    { key: 'hazards', filterName: 'Hazards filter', label: 'Hazards', selectedLabel: 'Hazards' },
+    { key: 'state', filterName: 'state-filter', label: 'Community State or Territory', selectedLabel: 'State or Territory' },
+    { key: 'activities', filterName: 'services filter', label: 'Services Needed', selectedLabel: 'Services' },
+    { key: 'hazards', filterName: 'Hazards filter', label: 'Climate Hazards of Concern', selectedLabel: 'Hazards' },
     { key: 'location', filterName: 'location-filter', label: 'Practitioner Location', selectedLabel: 'Location' },
   ];
 

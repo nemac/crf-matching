@@ -200,7 +200,7 @@ export default function SearchRegistry() {
                   p: '4px',
                 }}
               >
-                State or Territory
+                Community State or Territory
               </Typography>
               <PullDownFilter
                 filterName="state-filter"
@@ -243,6 +243,120 @@ export default function SearchRegistry() {
                 </Box>
               )}
             </Box>
+
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
+                  padding: '4px',
+                  gap: 0.5,
+                  flex:  { xs: '1 1 100%', md: '1 1 140px'},
+                  border: '1px solid #E5E7EB',
+                  borderRadius: '8px',
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: 16,
+                    color: 'primary.main',
+                    p: '4px',
+                  }}
+                >
+                  Services Needed
+                </Typography>
+            <PullDownFilter
+              filterName="services-filter"
+              filterText={getFilterText('activities', 'Services')}
+              availableOptions={availableOptions.activities}
+              selectedValues={filterSelections.activities}
+              onChange={e => handleFilterChange('activities', e.target.value)}
+              boxSx={{ width: '100%', minWidth: 'unset', maxWidth: 'unset' }}
+              selectSx={registrySelectSx}
+            />
+            {filterSelections.activities.length > 0 && (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, px: '4px', width: '100%' }}>
+                <Typography
+                  onClick={() => handleClearFilter('activities')}
+                  sx={{
+                    fontSize: 12,
+                    color: 'primary.linkBlue',
+                    cursor: 'pointer',
+                    px: '10px',
+                  }}
+                >
+                  Clear All
+                </Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, px: '2px' }}>
+                  {filterSelections.activities.map(value => (
+                    <FilterRemoveTwo
+                      key={value}
+                      text={value}
+                      onDelete={() => handleRemoveFilterValue('activities', value)}
+                    />
+                  ))}
+                </Box>
+              </Box>
+            )}
+          </Box>
+
+          <Box
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              padding: '4px',
+              gap: 0.5,
+              flex:  { xs: '1 1 100%', md: '1 1 140px'},
+              border: '1px solid #E5E7EB',
+              borderRadius: '8px',
+            }}
+          >
+            <Typography
+              sx={{
+                fontWeight: 700,
+                fontSize: 16,
+                color: 'primary.main',
+                p: '4px',
+              }}
+            >
+              Climate Hazards of Concern
+            </Typography>
+            <PullDownFilter
+              filterName="hazards-filter"
+              filterText={getFilterText('hazards', 'Hazards')}
+              availableOptions={availableOptions.hazards}
+              selectedValues={filterSelections.hazards}
+              onChange={e => handleFilterChange('hazards', e.target.value)}
+              boxSx={{ width: '100%', minWidth: 'unset', maxWidth: 'unset' }}
+              selectSx={registrySelectSx}
+            />
+            {filterSelections.hazards.length > 0 && (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, px: '4px', width: '100%' }}>
+                <Typography
+                  onClick={() => handleClearFilter('hazards')}
+                  sx={{
+                    fontSize: 12,
+                    color: 'primary.linkBlue',
+                    cursor: 'pointer',
+                    px: '10px',
+                  }}
+                >
+                  Clear All
+                </Typography>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, px: '2px' }}>
+                  {filterSelections.hazards.map(value => (
+                    <FilterRemoveTwo
+                      key={value}
+                      text={value}
+                      onDelete={() => handleRemoveFilterValue('hazards', value)}
+                    />
+                  ))}
+                </Box>
+              </Box>
+            )}
+          </Box>
 
           <Box
             sx={{
@@ -301,120 +415,6 @@ export default function SearchRegistry() {
             )}
           </Box>
 
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  padding: '4px',
-                  gap: 0.5,
-                  flex:  { xs: '1 1 100%', md: '1 1 140px'},
-                  border: '1px solid #E5E7EB',
-                  borderRadius: '8px',
-                }}
-              >
-                <Typography
-                  sx={{
-                    fontWeight: 700,
-                    fontSize: 16,
-                    color: 'primary.main',
-                    p: '4px',
-                  }}
-                >
-                  Services Provided
-                </Typography>
-            <PullDownFilter
-              filterName="services-filter"
-              filterText={getFilterText('activities', 'Services')}
-              availableOptions={availableOptions.activities}
-              selectedValues={filterSelections.activities}
-              onChange={e => handleFilterChange('activities', e.target.value)}
-              boxSx={{ width: '100%', minWidth: 'unset', maxWidth: 'unset' }}
-              selectSx={registrySelectSx}
-            />
-            {filterSelections.activities.length > 0 && (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, px: '4px', width: '100%' }}>
-                <Typography
-                  onClick={() => handleClearFilter('activities')}
-                  sx={{
-                    fontSize: 12,
-                    color: 'primary.linkBlue',
-                    cursor: 'pointer',
-                    px: '10px',
-                  }}
-                >
-                  Clear All
-                </Typography>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, px: '2px' }}>
-                  {filterSelections.activities.map(value => (
-                    <FilterRemoveTwo
-                      key={value}
-                      text={value}
-                      onDelete={() => handleRemoveFilterValue('activities', value)}
-                    />
-                  ))}
-                </Box>
-              </Box>
-            )}
-          </Box>
-
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              padding: '4px',
-              gap: 0.5,
-              flex:  { xs: '1 1 100%', md: '1 1 140px'},
-              border: '1px solid #E5E7EB',
-              borderRadius: '8px',
-            }}
-          >
-            <Typography
-              sx={{
-                fontWeight: 700,
-                fontSize: 16,
-                color: 'primary.main',
-                p: '4px',
-              }}
-            >
-              Climate Hazards
-            </Typography>
-            <PullDownFilter
-              filterName="hazards-filter"
-              filterText={getFilterText('hazards', 'Hazards')}
-              availableOptions={availableOptions.hazards}
-              selectedValues={filterSelections.hazards}
-              onChange={e => handleFilterChange('hazards', e.target.value)}
-              boxSx={{ width: '100%', minWidth: 'unset', maxWidth: 'unset' }}
-              selectSx={registrySelectSx}
-            />
-            {filterSelections.hazards.length > 0 && (
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, px: '4px', width: '100%' }}>
-                <Typography
-                  onClick={() => handleClearFilter('hazards')}
-                  sx={{
-                    fontSize: 12,
-                    color: 'primary.linkBlue',
-                    cursor: 'pointer',
-                    px: '10px',
-                  }}
-                >
-                  Clear All
-                </Typography>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, px: '2px' }}>
-                  {filterSelections.hazards.map(value => (
-                    <FilterRemoveTwo
-                      key={value}
-                      text={value}
-                      onDelete={() => handleRemoveFilterValue('hazards', value)}
-                    />
-                  ))}
-                </Box>
-              </Box>
-            )}
-          </Box>
-
           <Box
             sx={{
               display: 'flex',
@@ -435,7 +435,7 @@ export default function SearchRegistry() {
                 p: '4px',
               }}
             >
-              Sectors
+              Focal Sectors
             </Typography>
             <PullDownFilter
               filterName="sectors-filter"
@@ -492,7 +492,7 @@ export default function SearchRegistry() {
                 p: '4px',
               }}
             >
-              Population Size
+              Community Population Size
             </Typography>
             <PullDownFilter
               filterName="size-filter"
