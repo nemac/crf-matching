@@ -292,9 +292,9 @@ export default function HowToApplyPage() {
                   Demonstrated Experience
                 </Typography>
                 <Typography component="div" variant="body1">
-                  Organizations must have at least three years of professional
-                  experience providing adaptation services, and must submit 2-3
-                  project examples demonstrating those services and the quality
+                  Organizations must have been in existence and offering adaptation 
+                  services to communities for at least three years, and must submit 
+                  2-3 project examples demonstrating those services and the quality 
                   of their work.
                 </Typography>
               </Box>
